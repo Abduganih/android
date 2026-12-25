@@ -29,6 +29,8 @@ class SecretChatScreen : UniversalFragment() {
     private val FINGERPRINT = 3
     private val VIBRATE = 4
     private val TURN_OFF = 5
+    private val VAULT_ONE = 6
+    private val VAULT_TWO = 7
 
     override fun getTitle(): CharSequence = LanguageCode.getMyTitles(213)
 
@@ -63,6 +65,9 @@ class SecretChatScreen : UniversalFragment() {
         items.add(UItem.asShadow(if (fingerprint) LanguageCode.getMyTitles(506) else null))
         items.add(UItem.asButton(TURN_OFF, LanguageCode.getMyTitles(507)).red())
         items.add(UItem.asShadow(null))
+        items.add(UItem.asButton(VAULT_ONE, "Maxfiy chat 1").accent())
+        items.add(UItem.asButton(VAULT_TWO, "Maxfiy chat 2").accent())
+        items.add(UItem.asShadow("Har bir bo‘limning paroli va chatlar ro‘yxati alohida saqlanadi."))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -78,6 +83,8 @@ class SecretChatScreen : UniversalFragment() {
                 (view as? TextCheckCell)?.isChecked = SecretPassword.vibrate
             }
             TURN_OFF -> confirmTurnOff()
+            VAULT_ONE -> SecretVaultSettingsScreen.open(this, SecretVault.ONE)
+            VAULT_TWO -> SecretVaultSettingsScreen.open(this, SecretVault.TWO)
         }
     }
 
