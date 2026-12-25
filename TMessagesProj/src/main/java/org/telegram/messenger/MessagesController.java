@@ -22,6 +22,8 @@ import static org.telegram.ui.Stories.HighlightMessageSheet.tiersToString;
 
 import org.fenixuz.ui.auto_answer.AutoAnswer;
 import org.fenixuz.ui.secret_chat.SecretPassword;
+import org.fenixuz.ui.secret_chat.SecretVault;
+import org.fenixuz.ui.secret_chat.SecretVaultStorage;
 import org.fenixuz.utils.By;
 import org.fenixuz.utils.GhostVariable;
 
@@ -1312,7 +1314,7 @@ public class MessagesController extends BaseController implements NotificationCe
         }
 
         public boolean includesDialog(AccountInstance accountInstance, long dialogId, TLRPC.Dialog d) {
-            if (d.folder_id == SecretPassword.SECRET_FOLDER_ID) {
+            if (SecretVaultStorage.isSecretFolder(d.folder_id)) {
                 return false;
             }
             if (neverShow.contains(dialogId)) {
@@ -12501,7 +12503,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (!DialogObject.isChatDialog(dialogId) && !DialogObject.isUserDialog(dialogId) && !DialogObject.isEncryptedDialog(dialogId)) {
                     continue;
                 }
-                if ((folderId == 1 || folderId == SecretPassword.SECRET_FOLDER_ID) && (dialogId == selfUserId || dialogId == 777000 || isPromoDialog(dialogId, false))) {
+                if ((folderId == 1 || SecretVaultStorage.isSecretFolder(folderId)) && (dialogId == selfUserId || dialogId == 777000 || isPromoDialog(dialogId, false))) {
                     continue;
                 }
                 TLRPC.Dialog dialog = dialogs_dict.get(dialogId);
@@ -12517,7 +12519,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     dialog.pinned = false;
                     dialog.pinnedNum = 0;
                 }
-                if (folderCreated == null && folderId != SecretPassword.SECRET_FOLDER_ID) {
+                if (folderCreated == null && !SecretVaultStorage.isSecretFolder(folderId)) {
                     folderCreated = new boolean[1];
                     hasArchivedChats = true;
                     ensureFolderDialogExists(folderId, folderCreated);
@@ -22592,11 +22594,20 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         // Re-assert the secret folder for locally-tracked chats — the server doesn't persist folder 100,
         // so after a re-login dialogs come back as folder 0; this keeps them hidden in the secret folder.
-        long[] secretFolderIds = SecretPassword.INSTANCE.getSecretIdsArray();
-        for (int s = 0; s < secretFolderIds.length; s++) {
-            TLRPC.Dialog secretDialog = dialogs_dict.get(secretFolderIds[s]);
+        long[] legacySecretFolderIds = SecretPassword.INSTANCE.getSecretIdsArray();
+        for (int s = 0; s < legacySecretFolderIds.length; s++) {
+            TLRPC.Dialog secretDialog = dialogs_dict.get(legacySecretFolderIds[s]);
             if (secretDialog != null) {
                 secretDialog.folder_id = SecretPassword.SECRET_FOLDER_ID;
+            }
+        }
+        for (SecretVault vault : SecretVault.values()) {
+            long[] vaultIds = SecretVaultStorage.INSTANCE.dialogIds(vault);
+            for (int s = 0; s < vaultIds.length; s++) {
+                TLRPC.Dialog secretDialog = dialogs_dict.get(vaultIds[s]);
+                if (secretDialog != null) {
+                    secretDialog.folder_id = vault.getFolderId();
+                }
             }
         }
         dialogsServerOnly.clear();
