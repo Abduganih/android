@@ -9425,8 +9425,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             } else {
                 AlertDialog.Builder vaultPicker = new AlertDialog.Builder(getParentActivity());
                 vaultPicker.setTitle("Qaysi maxfiy bo‘limga ko‘chirasiz?");
-                vaultPicker.setItems(new CharSequence[]{"Maxfiy chat 1", "Maxfiy chat 2"}, (dialog, which) -> {
-                    SecretVault target = which == 0 ? SecretVault.ONE : SecretVault.TWO;
+                ArrayList<SecretVault> availableVaults = new ArrayList<>();
+                if (SecretVaultStorage.INSTANCE.hasPasscode(SecretVault.ONE)) availableVaults.add(SecretVault.ONE);
+                if (SecretVaultStorage.INSTANCE.hasPasscode(SecretVault.TWO)) availableVaults.add(SecretVault.TWO);
+                if (availableVaults.isEmpty()) {
+                    vaultPicker.setMessage("Avval Sozlamalar → Maxfiy chat bo‘limidan parol o‘rnating.");
+                    vaultPicker.setPositiveButton(LocaleController.getString(R.string.OK), null);
+                    showDialog(vaultPicker.create());
+                    hideActionMode(false);
+                    return;
+                }
+                CharSequence[] vaultNames = new CharSequence[availableVaults.size()];
+                for (int i = 0; i < availableVaults.size(); i++) {
+                    vaultNames[i] = availableVaults.get(i) == SecretVault.ONE ? "Maxfiy chat 1" : "Maxfiy chat 2";
+                }
+                vaultPicker.setItems(vaultNames, (dialog, which) -> {
+                    SecretVault target = availableVaults.get(which);
                     for (Long dialogId : copy) {
                         SecretVaultStorage.INSTANCE.addDialog(target, dialogId);
                         getNotificationsController().removeNotificationsForDialog(dialogId);
@@ -10208,9 +10222,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         }
         if (secretChatItem != null) {
-            if (SecretPassword.INSTANCE.hasPassword()) {
+            SecretVault currentVault = SecretVaultStorage.vaultForFolder(folderId);
+            boolean hasConfiguredVault = SecretVaultStorage.INSTANCE.hasPasscode(SecretVault.ONE)
+                    || SecretVaultStorage.INSTANCE.hasPasscode(SecretVault.TWO);
+            if (currentVault != null || hasConfiguredVault) {
                 secretChatItem.setVisibility(View.VISIBLE);
-                if (folderId == SecretPassword.SECRET_FOLDER_ID) {
+                if (currentVault != null) {
                     secretChatItem.setTextAndIcon(org.fenixuz.utils.LanguageCode.INSTANCE.getMyTitles(216), R.drawable.msg_removefolder);
                 } else {
                     secretChatItem.setTextAndIcon(org.fenixuz.utils.LanguageCode.INSTANCE.getMyTitles(215), R.drawable.msg_secret);
