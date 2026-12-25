@@ -50,6 +50,9 @@ class SecretChatScreen : UniversalFragment() {
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asTopView(LanguageCode.getMyTitles(217), R.raw.utyan_passcode))
+        items.add(UItem.asButton(VAULT_ONE, "Maxfiy chat 1").accent())
+        items.add(UItem.asButton(VAULT_TWO, "Maxfiy chat 2").accent())
+        items.add(UItem.asShadow("Har bir bo‘limning paroli va chatlar ro‘yxati alohida saqlanadi."))
         if (!SecretPassword.hasPassword()) {
             items.add(UItem.asButton(TURN_ON, LanguageCode.getMyTitles(438)).accent())
             items.add(UItem.asShadow(null))
@@ -65,9 +68,6 @@ class SecretChatScreen : UniversalFragment() {
         items.add(UItem.asShadow(if (fingerprint) LanguageCode.getMyTitles(506) else null))
         items.add(UItem.asButton(TURN_OFF, LanguageCode.getMyTitles(507)).red())
         items.add(UItem.asShadow(null))
-        items.add(UItem.asButton(VAULT_ONE, "Maxfiy chat 1").accent())
-        items.add(UItem.asButton(VAULT_TWO, "Maxfiy chat 2").accent())
-        items.add(UItem.asShadow("Har bir bo‘limning paroli va chatlar ro‘yxati alohida saqlanadi."))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
