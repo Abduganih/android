@@ -124,6 +124,22 @@ object SecretVaultStorage {
         ?: if (vault == SecretVault.ONE) readLegacyPasscode()?.fingerPrint ?: false else false
 
     @Synchronized
+    fun setPasscodeFingerPrint(vault: SecretVault, enabled: Boolean) {
+        val record = readRecord(vault)
+        if (record != null) {
+            prefs.edit().putString(passwordKey(vault), gson.toJson(record.copy(fingerPrint = enabled))).apply()
+            return
+        }
+        if (vault == SecretVault.ONE) {
+            val legacy = readLegacyPasscode() ?: return
+            prefs.edit().putString(
+                LEGACY_PASSWORD_KEY,
+                gson.toJson(legacy.copy(fingerPrint = enabled))
+            ).apply()
+        }
+    }
+
+    @Synchronized
     fun removePasscode(vault: SecretVault) {
         prefs.edit().remove(passwordKey(vault)).apply()
         if (vault == SecretVault.ONE) prefs.edit().remove(LEGACY_PASSWORD_KEY).apply()
