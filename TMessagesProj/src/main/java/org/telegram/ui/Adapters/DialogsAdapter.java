@@ -918,7 +918,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             }
         } else if (folderId == 1) {
             return DialogsEmptyCell.TYPE_FILTER_NO_CHATS_TO_DISPLAY;
-        } else if (folderId == org.fenixuz.ui.secret_chat.SecretPassword.SECRET_FOLDER_ID) {
+        } else if (org.fenixuz.ui.secret_chat.SecretVaultStorage.isSecretFolder(folderId)) {
             return DialogsEmptyCell.TYPE_SECRET_NO_CHATS;
         } else if (parentFragment != null && parentFragment.isFenixStrangerInbox()) {
             return DialogsEmptyCell.TYPE_STRANGER_NO_CHATS;
@@ -1079,7 +1079,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                 // Novagram: the secret folder's empty cell is static — skip the welcome/contacts machinery
                 // (utyan animation, contacts alpha, scroll-disable) which is meant only for the main list and
                 // would otherwise leave scrolling disabled after a chat is added back to the folder.
-                if (dialogsType != 7 && dialogsType != 8 && folderId != org.fenixuz.ui.secret_chat.SecretPassword.SECRET_FOLDER_ID
+                if (dialogsType != 7 && dialogsType != 8 && !org.fenixuz.ui.secret_chat.SecretVaultStorage.isSecretFolder(folderId)
                         && !(parentFragment != null && parentFragment.isFenixStrangerInbox())) {
                     cell.setOnUtyanAnimationEndListener(() -> parentFragment.setScrollDisabled(false));
                     cell.setOnUtyanAnimationUpdateListener(progress -> parentFragment.setContactsAlpha(progress));
