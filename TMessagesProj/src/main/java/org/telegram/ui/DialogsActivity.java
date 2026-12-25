@@ -102,6 +102,9 @@ import org.fenixuz.ui.create_folder_dialog.FolderIcons;
 import org.fenixuz.ui.chat_preview.ChatPreviewBottomSheet;
 import org.fenixuz.ui.secret_chat.SecretLockScreenDialog;
 import org.fenixuz.ui.secret_chat.SecretPassword;
+import org.fenixuz.ui.secret_chat.SecretVault;
+import org.fenixuz.ui.secret_chat.SecretVaultLocks;
+import org.fenixuz.ui.secret_chat.SecretVaultStorage;
 import org.fenixuz.utils.StoryUtil;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
@@ -5615,11 +5618,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);
 
-        if (folderId == SecretPassword.SECRET_FOLDER_ID) {
-            actionBar.setTitle(org.fenixuz.utils.LanguageCode.INSTANCE.getMyTitles(213));
-            if (SecretPassword.INSTANCE.hasPassword()) {
-                secretLockScreenDialog = new SecretLockScreenDialog(this, context, SecretPassword.INSTANCE.credential(),
-                        () -> org.fenixuz.review.AppReview.used(org.fenixuz.review.AppReview.Feature.SECURITY_VAULT, false)); // Novagram review moment: asked when the folder is closed
+        SecretVault activeVault = SecretVaultStorage.vaultForFolder(folderId);
+        if (activeVault != null) {
+            actionBar.setTitle(activeVault == SecretVault.ONE ? "Maxfiy chat 1" : "Maxfiy chat 2");
+            if (SecretVaultStorage.INSTANCE.hasPasscode(activeVault)) {
+                secretLockScreenDialog = new SecretLockScreenDialog(this, context, SecretVaultLocks.credential(activeVault),
+                        () -> { });
                 secretLockScreenDialog.show();
                 secretLockScreenDialog.getSecretLockScreen().onShow(true, true, -1, -1, null, null);
             }
