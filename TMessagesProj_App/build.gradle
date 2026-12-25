@@ -81,7 +81,7 @@ android {
         debug {
             debuggable true
             jniDebuggable true
-            signingConfig signingConfigs.debug
+            // CI debug builds use Android's default debug keystore; release signing stays unchanged.
             applicationIdSuffix ".beta"
             minifyEnabled false
             shrinkResources false
