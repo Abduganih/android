@@ -2,6 +2,7 @@ package org.fenixuz.ui.secret_chat
 
 import android.content.Context
 import android.view.View
+import android.os.Bundle
 import org.fenixuz.ui.lock.codeOnly
 import org.fenixuz.utils.Password
 import org.telegram.messenger.LocaleController
@@ -25,6 +26,7 @@ class SecretVaultSettingsScreen(
     private val TURN_ON = 1
     private val CHANGE_CODE = 2
     private val TURN_OFF = 3
+    private val OPEN_VAULT = 4
 
     private fun title(): String = if (vault == SecretVault.ONE) "Maxfiy chat 1" else "Maxfiy chat 2"
 
@@ -50,6 +52,7 @@ class SecretVaultSettingsScreen(
             items.add(UItem.asShadow(null))
             return
         }
+        items.add(UItem.asButton(OPEN_VAULT, "Maxfiy chatlarni ochish").accent())
         items.add(UItem.asButton(CHANGE_CODE, "Parolni almashtirish"))
         if (Password.isFingerprintHardwareAvailable()) {
             items.add(
@@ -63,6 +66,10 @@ class SecretVaultSettingsScreen(
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
+            OPEN_VAULT -> {
+                val args = Bundle().apply { putInt("folderId", vault.folderId) }
+                presentFragment(org.telegram.ui.DialogsActivity(args))
+            }
             TURN_ON, CHANGE_CODE -> presentFragment(
                 SecretPasscodeScreen(SecretVaultLocks.editor(vault), SecretPasswordType.SET_NEW)
             )
