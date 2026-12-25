@@ -7070,6 +7070,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     public void onResume() {
         super.onResume();
+        // Re-lock a secret vault whenever its dialog list becomes active again after backgrounding
+        // or returning from another screen. The dialog is recreated only when it is not already visible.
+        SecretVault resumedVault = SecretVaultStorage.vaultForFolder(folderId);
+        if (resumedVault != null && SecretVaultStorage.INSTANCE.hasPasscode(resumedVault)
+                && secretLockScreenDialog == null && getParentActivity() != null) {
+            secretLockScreenDialog = new SecretLockScreenDialog(this, getParentActivity(),
+                    SecretVaultLocks.credential(resumedVault), () -> { });
+            secretLockScreenDialog.show();
+            secretLockScreenDialog.getSecretLockScreen().onShow(true, true, -1, -1, null, null);
+        }
         // Novagram: keep the admin/owner folders current. Their membership is an explicit peer list --
         // Telegram has no "I am an admin here" filter flag -- so a promotion or demotion has to be applied
         // by us. Doing it here means the user never has to go and press Refresh: coming back to the chat
