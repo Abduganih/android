@@ -5,6 +5,8 @@ import org.fenixuz.ui.lock.LockEditor
 import org.fenixuz.ui.lock.LockTexts
 import org.fenixuz.utils.LanguageCode
 import org.fenixuz.utils.Password
+import org.telegram.messenger.MessagesController
+import org.telegram.messenger.UserConfig
 
 /**
  * Adapters connecting each independent vault record to Novagram's shared passcode UI.
@@ -32,7 +34,11 @@ object SecretVaultLocks {
         }
         override fun remove() {
             SecretVaultStorage.removePasscode(vault)
-            SecretVaultStorage.clearDialogs(vault)
+            val ids = SecretVaultStorage.clearDialogs(vault).toCollection(ArrayList())
+            if (ids.isNotEmpty()) {
+                MessagesController.getInstance(UserConfig.selectedAccount)
+                    .addDialogToFolder(ids, 0, -1, null, 0)
+            }
         }
         override val texts: LockTexts get() = lockTexts()
     }
