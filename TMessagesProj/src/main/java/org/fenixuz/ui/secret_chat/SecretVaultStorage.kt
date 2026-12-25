@@ -18,9 +18,9 @@ import javax.crypto.spec.PBEKeySpec
  * must be handled by the dialog controller so a second vault cannot accidentally leak into the
  * ordinary dialog list. Vault ONE imports the existing secret_dialog_ids / secret_password data.
  */
-enum class SecretVault(val index: Int) {
-    ONE(1),
-    TWO(2)
+enum class SecretVault(val index: Int, val folderId: Int) {
+    ONE(1, 100),
+    TWO(2, 101)
 }
 
 data class VaultPasscodeRecord(
@@ -32,6 +32,17 @@ data class VaultPasscodeRecord(
 )
 
 object SecretVaultStorage {
+    const val FIRST_FOLDER_ID = 100
+    const val SECOND_FOLDER_ID = 101
+
+    @JvmStatic
+    fun isSecretFolder(folderId: Int): Boolean =
+        folderId == FIRST_FOLDER_ID || folderId == SECOND_FOLDER_ID
+
+    @JvmStatic
+    fun vaultForFolder(folderId: Int): SecretVault? =
+        SecretVault.values().firstOrNull { it.folderId == folderId }
+
     private const val PREFS = "db"
     private const val ITERATIONS = 210_000
     private const val SALT_BYTES = 16
