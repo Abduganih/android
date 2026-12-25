@@ -3,7 +3,6 @@ package org.fenixuz.ui.secret_chat
 import android.content.Context
 import android.view.View
 import org.fenixuz.ui.lock.codeOnly
-import org.fenixuz.utils.LanguageCode
 import org.fenixuz.utils.Password
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -69,10 +68,7 @@ class SecretVaultSettingsScreen(
             )
             TURN_ON + 10 -> {
                 val enabled = !SecretVaultStorage.passcodeFingerPrint(vault)
-                val currentType = SecretVaultStorage.passcodeType(vault) ?: return
-                // Re-save with a fresh salt while preserving the same passcode is not possible without
-                // knowing it here; fingerprint preference is kept in its own independent preference.
-                SecretVaultPreferences.setFingerprint(vault, enabled)
+                SecretVaultStorage.setPasscodeFingerPrint(vault, enabled)
                 (view as? TextCheckCell)?.isChecked = enabled
             }
             TURN_OFF -> confirmTurnOff()
