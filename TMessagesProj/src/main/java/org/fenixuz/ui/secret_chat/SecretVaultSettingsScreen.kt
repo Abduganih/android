@@ -82,7 +82,11 @@ class SecretVaultSettingsScreen(
         }
     }
 
-    override fun onLongClick(item: UItem, view: View, position: Int, x: Float, y: Float): Boolean = false
+    // UniversalFragment's Java callback uses platform types; nullable parameters
+    // make this Kotlin override compatible with its Java signature.
+    override fun onLongClick(item: UItem?, view: View?, position: Int, x: Float, y: Float): Boolean {
+        return false
+    }
 
     private fun confirmTurnOff() {
         val context = parentActivity ?: return
