@@ -82,6 +82,8 @@ class SecretVaultSettingsScreen(
         }
     }
 
+    override fun onLongClick(item: UItem, view: View, position: Int, x: Float, y: Float): Boolean = false
+
     private fun confirmTurnOff() {
         val context = parentActivity ?: return
         val dialog = AlertDialog.Builder(context, resourceProvider)
